@@ -73,6 +73,8 @@ class RawQuestion(BaseModel):
     def _coerce_rubric(cls, v):
         if v is None:
             return None
+        if isinstance(v, str):  # một chuỗi duy nhất là MỘT ý; nếu lặp qua nó sẽ tách thành từng ký tự
+            return [{"point": v}]
         out = []
         for item in v:
             out.append({"point": item} if isinstance(item, str) else item)
@@ -90,7 +92,8 @@ class RawQuestion(BaseModel):
         # Chấp nhận chữ cái ("B", "b)") hoặc số dạng chuỗi ("1") thay vì số nguyên 0-3.
         if isinstance(v, str):
             t = v.strip()
-            if t[:1].upper() in "ABCD" and (len(t) == 1 or not t[1].isalnum()):
+            # `t and`: chuỗi rỗng cũng "nằm trong" "ABCD" nên phải loại trước, nếu không t[1] gây IndexError.
+            if t and t[0].upper() in "ABCD" and (len(t) == 1 or not t[1].isalnum()):
                 return "ABCD".index(t[0].upper())
             return int(t) if t.isdigit() else None
         return v

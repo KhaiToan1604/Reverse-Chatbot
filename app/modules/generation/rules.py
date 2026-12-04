@@ -63,11 +63,19 @@ def repair_fill_blank(q: RawQuestion) -> None:
 
 
 NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")  # số, kể cả dạng có dấu phân cách hàng nghìn/thập phân: 2.000, 1,5
+THOUSANDS_RE = re.compile(r"\d{1,3}(?:[.,]\d{3})+")  # 2.000, 1,500,000: các nhóm đúng 3 chữ số sau dấu là phân cách hàng nghìn
 
 
 def _numbers(text: str) -> set[str]:
-    """Các số trong văn bản, bỏ dấu phân cách hàng nghìn ("2.000" và "2000" coi như nhau)."""
-    return {re.sub(r"[.,]", "", m) for m in NUM_RE.findall(text)}
+    """Các số trong văn bản, chuẩn hoá để so sánh.
+
+    Dấu phân cách hàng nghìn bị bỏ ("2.000" và "2000" coi như nhau). Dấu thập phân giữ lại và đổi về dấu chấm
+    ("1,5" -> "1.5"), nếu không "1,5 ngày" sẽ bị coi là cùng số với "15 ngày".
+    """
+    out = set()
+    for m in NUM_RE.findall(text):
+        out.add(re.sub(r"[.,]", "", m) if THOUSANDS_RE.fullmatch(m) else m.replace(",", "."))
+    return out
 
 
 def unverified_numbers(answer: str, context: str, question: str) -> set[str]:

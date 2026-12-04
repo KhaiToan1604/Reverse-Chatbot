@@ -1,5 +1,6 @@
 """Chấm bằng luật cho câu đóng (trắc nghiệm, điền khuyết): nhanh, miễn phí, kết quả ổn định."""
 
+import re
 from difflib import SequenceMatcher
 
 from app.common.text import norm_loose, norm_text
@@ -30,8 +31,21 @@ def grade_mcq(q: Question, answer: str) -> GradeResult:
     )
 
 
+_DIGITS_RE = re.compile(r"\d+")
+
+
+def _digit_groups(s: str) -> list[str]:
+    """Các cụm chữ số trong chuỗi, theo thứ tự xuất hiện ("30 ngày" -> ["30"])."""
+    return _DIGITS_RE.findall(s)
+
+
 def match_fill_blank(q: Question, answer: str, fuzzy_threshold: float) -> tuple[bool, float]:
-    """Trả về (khớp?, độ giống tốt nhất). So với đáp án chuẩn và các đáp án thay thế (alt_answers)."""
+    """Trả về (khớp?, độ giống tốt nhất). So với đáp án chuẩn và các đáp án thay thế (alt_answers).
+
+    Thứ tự: khớp tuyệt đối (có hoặc không dấu) -> khớp gần đúng theo độ giống ký tự để bỏ qua lỗi gõ nhỏ.
+    Khớp gần đúng KHÔNG áp dụng khi hai bên có số khác nhau: quy định thư viện nhạy với con số, mà "30 ngày" và "3 ngày"
+    giống nhau tới 92% về ký tự nên nếu không chặn sẽ bị chấm đúng nhầm.
+    """
     cands = [q.answer, *((q.meta or {}).get("alt_answers") or [])]
     best = 0.0
     a_strict, a_loose = norm_text(answer), norm_loose(answer)
@@ -40,6 +54,8 @@ def match_fill_blank(q: Question, answer: str, fuzzy_threshold: float) -> tuple[
             break
         if norm_text(c) == a_strict or norm_loose(c) == a_loose:  # khớp tuyệt đối / chấp nhận gõ không dấu
             return True, 1.0
+        if _digit_groups(c) != _digit_groups(answer):
+            continue  # số khác nhau thì không thể là "lỗi gõ nhỏ": bỏ qua ứng viên này
         # độ giống ký tự (0..1) để chấp nhận lỗi gõ nhỏ; đạt khi >= fuzzy_threshold
         best = max(best, SequenceMatcher(None, norm_loose(c), a_loose).ratio())
     return best >= fuzzy_threshold, best

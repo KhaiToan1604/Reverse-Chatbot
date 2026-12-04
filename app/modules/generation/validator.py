@@ -90,7 +90,8 @@ def llm_validate_batch(llm: LLMProvider, context: str, qs: list[dict], _split: b
         if r is None:  # câu bị bỏ sót trong phản hồi -> loại (an toàn), không mặc định cho qua
             out.append((False, "validator không trả kết quả cho câu này"))
             continue
-        # Cả ba tiêu chí phải đạt; thiếu/sai khoá thì bool(None) = False nên mặc định là loại (an toàn).
+        # Cả ba tiêu chí phải đạt. Chấp nhận true (bool) hoặc chuỗi "true" (model nhỏ hay trả chuỗi); thiếu khoá thì r.get(k) là None,
+        # không bằng true nên mặc định là loại (an toàn).
         ok = all(r.get(k) is True or str(r.get(k)).strip().lower() == "true" for k in _KEYS)
         # Ghi kèm giá trị từng tiêu chí SAU dấu ":" (báo cáo gom lý do theo phần trước ":") để xem validator loại vì tiêu chí nào,
         # và phát hiện được trường hợp lời giải thích ủng hộ câu hỏi nhưng cờ vẫn false (loại oan do model nhỏ).

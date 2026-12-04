@@ -114,7 +114,13 @@ def load_text(filename: str, data: bytes) -> str:
     .docx giữ tiêu đề dạng Heading thành dấu `#` và đọc cả bảng. Ném UnsupportedFormat nếu không đọc được."""
     ext = Path(filename).suffix.lower()
     if ext in (".txt", ".md"):
-        for enc in ("utf-8-sig", "utf-16", "cp1258"):
+        # utf-16 chỉ thử khi có BOM: không có BOM thì gần như mọi chuỗi byte độ dài chẵn đều "giải mã được" thành chữ rác
+        # (một tệp cp1258 cũ sẽ hiện ra toàn ký tự Hán), nên phải để cp1258 được thử trước trong trường hợp đó.
+        encodings = ["utf-8-sig"]
+        if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+            encodings.append("utf-16")
+        encodings.append("cp1258")
+        for enc in encodings:
             try:
                 return nfc(data.decode(enc))
             except UnicodeError:

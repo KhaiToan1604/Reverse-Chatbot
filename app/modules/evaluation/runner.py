@@ -33,6 +33,16 @@ def reason_group(reason: str | None) -> str:
     return re.sub(r"\s*\([^)]*\)", "", head).strip()[:80]
 
 
+def reject_layer(reason: str | None) -> str:
+    """Xác định lớp kiểm tra đã loại câu: duplicate (cosine), llm_validator (LLM kiểm định lần hai) hoặc rules (luật cục bộ)."""
+    r = reason or ""
+    if r == DUPLICATE_REASON:
+        return "duplicate"
+    if r.startswith("validator"):  # "validator loại: ...", "validator lỗi: ...", "validator trả về sai định dạng: ..."
+        return "llm_validator"
+    return "rules"
+
+
 def question_quality_report(db: Session) -> dict:
     """Tỉ lệ qua kiểm tra tự động. Câu bị loại vì TRÙNG (thường do chạy sinh lặp lại) không tính là lỗi chất lượng:
     chúng được báo riêng và loại khỏi mẫu số của auto_pass_rate."""
@@ -41,7 +51,9 @@ def question_quality_report(db: Session) -> dict:
         select(func.count()).select_from(Question).where(Question.status == "rejected", Question.reject_reason == DUPLICATE_REASON)
     ) or 0
     valid = db.scalar(select(func.count()).select_from(Question).where(Question.status == "valid")) or 0
-    reasons = Counter(reason_group(r) for r in db.scalars(select(Question.reject_reason).where(Question.status == "rejected")))
+    raw_reasons = list(db.scalars(select(Question.reject_reason).where(Question.status == "rejected")))
+    reasons = Counter(reason_group(r) for r in raw_reasons)
+    by_layer = Counter(reject_layer(r) for r in raw_reasons)
     by_type = {
         f"{t}/{lv}": n
         for t, lv, n in db.execute(
@@ -57,6 +69,7 @@ def question_quality_report(db: Session) -> dict:
         "auto_pass_rate": round(valid / (total - dup), 4) if total - dup else None,
         "valid_by_type_level": by_type,
         "reject_reasons": dict(reasons.most_common()),
+        "reject_by_layer": dict(by_layer.most_common()),  # lớp nào loại: rules / llm_validator / duplicate
     }
 
 
@@ -124,18 +137,26 @@ def grader_agreement(db: Session, grader: GradingService, path: str, threshold: 
 
     threshold: điểm tối thiểu coi là "đạt" (dùng cùng ngưỡng với hệ thống, Settings.pass_threshold). Trả về số mẫu n, sai số tuyệt đối
     trung bình (mae), độ chính xác đạt/không đạt và Cohen's kappa; dòng có question_id không tồn tại bị bỏ qua.
+
+    Dòng mà bộ chấm phải dùng chế độ dự phòng (graded_by == "fallback", chấm từ khoá vì LLM lỗi) bị LOẠI khỏi các chỉ số, vì
+    chúng không phản ánh chất lượng chấm của LLM; số dòng bị loại được báo ở `excluded_fallback`.
     """
     sys_scores, human_scores = [], []
+    excluded_fallback = 0
     with open(path, encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             q = db.get(Question, int(r["question_id"]))
             if not q:
                 continue
-            sys_scores.append(grader.grade(q, r["answer"]).score)
+            res = grader.grade(q, r["answer"])
+            if res.graded_by == "fallback":
+                excluded_fallback += 1
+                continue
+            sys_scores.append(res.score)
             human_scores.append(float(r["human_score"]))
     n = len(sys_scores)
     if not n:
-        return {"n": 0}
+        return {"n": 0, "excluded_fallback": excluded_fallback}
     sp = [s >= threshold for s in sys_scores]
     hp = [h >= threshold for h in human_scores]
     return {
@@ -143,6 +164,7 @@ def grader_agreement(db: Session, grader: GradingService, path: str, threshold: 
         "mae": round(sum(abs(s - h) for s, h in zip(sys_scores, human_scores, strict=True)) / n, 4),
         "pass_fail_accuracy": round(sum(x == y for x, y in zip(sp, hp, strict=True)) / n, 4),
         "cohen_kappa": round(cohen_kappa(sp, hp), 4),
+        "excluded_fallback": excluded_fallback,
     }
 
 

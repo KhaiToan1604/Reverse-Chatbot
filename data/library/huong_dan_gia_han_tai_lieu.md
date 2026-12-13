@@ -1,7 +1,5 @@
 # Hướng dẫn gia hạn tài liệu (Thư viện Trung tâm ĐHQG-HCM)
 
-<!-- Nguồn: HD_gia_han_tai_lieu.pdf (tờ hướng dẫn của Thư viện Trung tâm ĐHQG-HCM). Chuyển từ PDF sang Markdown, giữ nguyên nội dung chữ; các ảnh chụp màn hình minh họa không đưa vào. -->
-
 ## Các bước gia hạn tài liệu trực tuyến
 
 Bước 1: Truy cập website www.vnulib.edu.vn. Nhấn chọn "Tài khoản thư viện".

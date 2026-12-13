@@ -44,9 +44,10 @@ def _table_to_lines(table) -> list[str]:
     - Tiêu đề hai tầng (hàng 1 có ô gộp ngang, hàng 2 là cột con) được ghép thành "Gia hạn – Số lần".
     - Hàng mà cả hàng chỉ là một ô gộp (tiêu đề nhóm) được in nguyên văn không kèm tên cột.
     Bảng chỉ có một hàng hoặc một cột được in thành các dòng văn bản thường."""
-    grid = []  # mỗi hàng: danh sách (id ô gốc, văn bản) theo cột lưới
+    grid = []  # mỗi hàng: danh sách (phần tử XML của ô gốc, văn bản) theo cột lưới
     for row in table.rows:
-        grid.append([(id(c._tc), _cell_text(c)) for c in row.cells])
+        # Giữ chính phần tử XML của ô (không dùng id()): id() của đối tượng đã bị giải phóng có thể bị tái sử dụng.
+        grid.append([(c._tc, _cell_text(c)) for c in row.cells])
     grid = [r for r in grid if any(t for _, t in r)]
     if not grid:
         return []

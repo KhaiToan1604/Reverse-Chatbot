@@ -1,7 +1,5 @@
 # Nội quy và dịch vụ Thư viện Trung tâm ĐHQG-HCM
 
-<!-- Nguồn: "Nội quy thư viện.docx" (nội dung trang web của Thư viện Trung tâm ĐHQG-HCM, viết tắt TVTT). Chuyển sang Markdown: bảng được viết lại thành câu hoàn chỉnh để mỗi mục tự đủ nghĩa khi hệ thống chia đoạn; lỗi chính tả "ĐQHG-HCM" trong bảng mượn trả đã sửa thành "ĐHQG-HCM". Các liên kết của trang gốc (biểu mẫu, video, tài liệu hướng dẫn) không có trong file Word nên không đưa vào. Đây là tài liệu của Thư viện Trung tâm ĐHQG-HCM, không phải quy định riêng của Thư viện Trường Đại học Bách Khoa. -->
-
 ## Nội quy thư viện
 
 Quy định chung tại Thư viện Trung tâm (TVTT):
@@ -86,54 +84,6 @@ Mức phạt trả trễ hạn là 5.000đ cho mỗi tài liệu mỗi ngày. N�
 - Làm ướt tài liệu: 30.000đ mỗi tài liệu cộng 50.000đ mỗi tài liệu phí xử lý kỹ thuật.
 - Bóc nhãn tài liệu, phiếu ghi chú trên tài liệu: 30.000đ mỗi tài liệu cộng 50.000đ mỗi tài liệu phí xử lý kỹ thuật.
 
-## Dịch vụ cung cấp thông tin theo yêu cầu
-
-### Nội dung dịch vụ
-
-Đội ngũ cán bộ thư viện sẵn sàng cung cấp thông tin, hỗ trợ và giải đáp thắc mắc theo yêu cầu. Các việc thực hiện gồm:
-
-- Cung cấp thông tin, tài liệu theo yêu cầu cho cá nhân hoặc tổ chức.
-- Cung cấp bài báo, sách do TVTT mua quyền truy cập, các bài báo khoa học, các chuyên đề khoa học, tài liệu trong các bộ sưu tập do thư viện xây dựng.
-- Tìm kiếm thông tin, tài liệu bản in hoặc điện tử từ các thư viện trong và ngoài hệ thống Thư viện ĐHQG-HCM, các nguồn uy tín, có chất lượng.
-- Thực hiện các khoá tập huấn theo yêu cầu của các đơn vị.
-- Hỗ trợ độc giả thực hiện tốt các đề tài nghiên cứu, báo cáo, luận văn tốt nghiệp, tiểu luận, bài tập, chuyên đề.
-
-### Phí dịch vụ cung cấp thông tin: tiếp nhận, danh mục, dữ kiện, tóm tắt
-
-Phí được nêu theo hai nhóm: độc giả thuộc ĐHQG-HCM và độc giả ngoài ĐHQG-HCM.
-
-- Tiếp nhận và làm rõ yêu cầu tin: miễn phí với độc giả thuộc ĐHQG-HCM; 15.000đ mỗi lần với độc giả ngoài ĐHQG-HCM.
-- Cung cấp danh mục tài liệu: 1.000đ mỗi tài liệu (thuộc ĐHQG-HCM); 2.000đ mỗi tài liệu (ngoài ĐHQG-HCM).
-- Cung cấp thông tin dữ kiện như khái niệm, số liệu: 1.500đ mỗi đơn vị (thuộc ĐHQG-HCM); 3.000đ mỗi đơn vị (ngoài ĐHQG-HCM).
-- Tóm tắt tài liệu: 1.500đ mỗi tài liệu (thuộc ĐHQG-HCM); 3.000đ mỗi tài liệu (ngoài ĐHQG-HCM).
-
-### Phí dịch vụ cung cấp toàn văn tài liệu
-
-Với tài liệu tại ĐHQG-HCM, phí toàn văn theo loại hình tài liệu (độc giả thuộc ĐHQG-HCM miễn phí cho tất cả các loại dưới đây):
-
-- Bài báo, tạp chí tiếng Việt: 15.000đ mỗi bài (độc giả ngoài ĐHQG-HCM).
-- Bài báo, tạp chí tiếng Anh: 30.000đ mỗi bài (độc giả ngoài ĐHQG-HCM).
-- Luận án: 500đ mỗi trang A4 (độc giả ngoài ĐHQG-HCM).
-- Tài liệu khác như sách, tài liệu tham khảo: 300đ mỗi trang A4 (độc giả ngoài ĐHQG-HCM).
-
-Phí chuyển dạng tài liệu (áp dụng chung): scan (số hóa) 1.000đ mỗi trang A4; in tài liệu 1.000đ mỗi trang A4; photocopy 250đ mỗi trang A4. Với tài liệu tại các thư viện khác, áp dụng mức phí do các thư viện đó quy định.
-
-### Phí tập huấn, phí vận chuyển và tổng chi phí
-
-Dịch vụ tập huấn kỹ năng thông tin, đào tạo nghiệp vụ thư viện theo yêu cầu: phí tuỳ theo nội dung và số lượng tập huấn. Phí vận chuyển: tài liệu điện tử gửi qua email miễn phí; tài liệu photo nhận trực tiếp tại thư viện miễn phí; tài liệu photo gửi qua bưu điện tính theo cước phí bưu điện.
-
-Tổng chi phí dịch vụ bằng phí đăng ký dịch vụ cộng phí loại dịch vụ cộng phí vận chuyển (nếu có).
-
-### Quy trình sử dụng dịch vụ cung cấp thông tin
-
-Quy trình gồm năm bước: (1) điền thông tin vào phiếu đăng ký dịch vụ cung cấp thông tin theo yêu cầu; (2) gửi phiếu qua email phucvu@vnuhcm.edu.vn hoặc gửi qua bưu điện đến Thư viện Trung tâm ĐHQG-HCM, đường Võ Trường Toản, Khu đô thị ĐHQG-HCM, khu phố 33, phường Linh Xuân, Thành phố Hồ Chí Minh; (3) nộp phí "Tiếp nhận và làm rõ yêu cầu tin" (nếu có); (4) TVTT gửi bảng báo giá phí dịch vụ; (5) nếu độc giả đồng ý với báo giá, TVTT sẽ cung cấp theo yêu cầu.
-
-### Thanh toán và liên hệ (dịch vụ cung cấp thông tin)
-
-Thanh toán bằng tiền mặt trực tiếp tại Thư viện Trung tâm ĐHQG-HCM, hoặc chuyển khoản qua BIDV. Tên tài khoản: THƯ VIỆN TRUNG TÂM ĐẠI HỌC QUỐC GIA TPHCM. Số tài khoản: 8650018227. Chi nhánh: BIDV chi nhánh Đông Sài Gòn. Nội dung chuyển khoản: Họ tên người đóng phí - phí dịch vụ cung cấp thông tin theo yêu cầu. Cần kiểm tra kỹ tên tài khoản, số tài khoản, số tiền và nội dung trước khi chuyển.
-
-Liên hệ: trực tiếp tại Quầy Thông tin TVTT hoặc TVTT chi nhánh KTX B; email phucvu@vnuhcm.edu.vn; điện thoại 0396831160.
-
 ## Đăng ký làm thẻ thư viện
 
 ### Chính sách chung của Hệ thống Thư viện ĐHQG-HCM
@@ -188,65 +138,3 @@ Dịch vụ cho phép dùng thẻ thư viện điện tử thay cho thẻ in th�
 Tiện ích của thẻ: dùng để sử dụng các dịch vụ của các thư viện trong Hệ thống Thư viện ĐHQG-HCM; sử dụng đầy đủ các tiện ích như tìm kiếm tài liệu, đặt trước tài liệu, gia hạn tài liệu, mượn và trả sách.
 
 Quy trình mở thẻ gồm ba bước: (1) điền thông tin vào phiếu đăng ký để trở thành độc giả của Thư viện Trung tâm; (2) nhận email xác nhận và tài khoản thư viện; (3) cài đặt và sử dụng thẻ. Mọi thông tin hỗ trợ: email phucvu@vnuhcm.edu.vn; hotline hoặc Zalo 0396831160.
-
-## Dịch vụ hiệu đính học thuật
-
-ENAGO là nhà cung cấp các dịch vụ hiệu đính học thuật và khoa học cho cộng đồng nghiên cứu, gồm kiểm tra ngôn ngữ, chỉnh sửa bản thảo hoặc chỉnh sửa hoàn chỉnh các bài báo, nhằm giúp các tác giả có dự định xuất bản trong các tạp chí quốc tế.
-
-Bảng giá của ENAGO theo ba cấp độ, tính trên mỗi từ: kiểm tra ngôn ngữ 0.035 $; biên tập 0.055 $; chỉnh sửa nội dung 0.075 $. Một bài báo trung bình khoảng 4.000 từ, nên giá dịch vụ lần lượt là $140, $220 và $300. Đây là mức giá ưu đãi dành cho các đối tượng thuộc ĐHQG-HCM.
-
-Để sử dụng ENAGO, độc giả chọn dịch vụ phù hợp với bài báo và gửi bản thảo (manuscript) vào http://www.enago.com/vnuhcm/. ENAGO trả kết quả trong khoảng 2 đến 5 ngày.
-
-## Quy tắc sắp xếp và cách tìm tài liệu trong kho mở
-
-### Khung phân loại Dewey
-
-TVTT sử dụng khung phân loại thập phân Dewey (DDC) của Mỹ để sắp xếp tài liệu trong kho. Theo khung này, các môn loại (lớp) cơ bản được tổ chức theo ngành hoặc các lĩnh vực nghiên cứu:
-
-- 000: Tin học, thông tin học và tác phẩm tổng quát.
-- 100: Triết học và tâm lý học.
-- 200: Tôn giáo.
-- 300: Khoa học xã hội.
-- 400: Ngôn ngữ.
-- 500: Khoa học.
-- 600: Công nghệ.
-- 700: Nghệ thuật và vui chơi giải trí.
-- 800: Văn học.
-- 900: Lịch sử và địa lý.
-
-### Mã xếp giá và thứ tự trên giá
-
-Mỗi tài liệu, căn cứ trên nội dung, được định một chỉ số phân loại. Chỉ số này kết hợp với ký hiệu tên tác giả hoặc tên tài liệu và năm xuất bản để làm dấu hiệu xếp giá trong kho. Dấu hiệu đó gọi là Mã xếp giá của tài liệu.
-
-- Tài liệu được chia và xếp vào các dãy giá từ mục 000 đến 900; tài liệu có chỉ số phân loại nhỏ xếp trước, chỉ số lớn xếp sau.
-- Trong từng giá, tài liệu được xếp theo từng ngăn, theo thứ tự từ trên xuống dưới và từ trái qua phải.
-- Tài liệu có cùng Mã xếp giá thì xếp tiếp theo thứ tự Alphabet của ký hiệu tên tác giả hoặc tên tài liệu.
-- Tài liệu có cùng Mã xếp giá và cùng tên tác giả hoặc tên tài liệu thì xếp tiếp theo năm xuất bản.
-
-## Sử dụng các thư viện trong hệ thống thư viện ĐHQG-HCM
-
-Sinh viên, học viên sau đại học, giảng viên, cán bộ của ĐHQG-HCM có thể đến bất kỳ thư viện nào trong hệ thống thư viện ĐHQG-HCM bằng thẻ sinh viên, học viên, giảng viên, cán bộ hoặc thẻ thư viện Trung tâm để sử dụng các nguồn tài nguyên và dịch vụ:
-
-- Dịch vụ đọc tài liệu tại chỗ.
-- Mượn liên thư viện.
-- Các nguồn tài liệu điện tử phục vụ chung trong toàn ĐHQG-HCM và tài liệu khoa học nội sinh của các thư viện (sách, tạp chí điện tử, luận văn, các đề tài nghiên cứu đã được số hóa và đưa lên Internet).
-- Các dịch vụ cung cấp thông tin theo yêu cầu, hỗ trợ, giải đáp thắc mắc.
-
-Độc giả phải tuân thủ nội quy, các quy định cũng như các mức phí dịch vụ của các thư viện khi đến sử dụng (nếu có).
-
-## Danh sách thư viện thành viên của Hệ thống thư viện ĐHQG-HCM
-
-### Thư viện Trung tâm, Khoa học Tự nhiên, Bách Khoa, Khoa học Xã hội và Nhân văn
-
-- Thư viện Trung tâm: điện thoại 0396831160; email phucvu@vnuhcm.edu.vn; website https://vnulib.edu.vn/.
-- Thư viện trường Đại học Khoa học Tự nhiên: điện thoại 028. 3839 7722; email thuvien@hcmus.edu.vn; website https://glib.hcmus.edu.vn/.
-- Thư viện trường Đại học Bách Khoa: điện thoại 028. 647256, ext. 5410; email thuviendhbk@hcmut.edu.vn; website https://www.lib.hcmut.edu.vn/.
-- Thư viện trường Đại học Khoa học Xã hội và Nhân văn: điện thoại 028. 3829 3828 ext. 125; email thuvien@hcmussh.edu.vn; website https://hcmussh.edu.vn/thuvien.
-
-### Các thư viện thành viên khác
-
-- Thư viện trường Đại học Kinh tế - Luật: điện thoại 028. 37244555, ext. 6421; email thuvien@uel.edu.vn; website https://lib.uel.edu.vn/.
-- Thư viện trường Đại học Quốc tế: điện thoại 028. 37244270 ext. 3241; email thuvien.iu@gmail.com; website https://library.hcmiu.edu.vn/.
-- Thư viện trường Đại học Công nghệ Thông tin: điện thoại 028. 37251993 ext. 129; email thuvien@uit.edu.vn; website https://thuvien.uit.edu.vn/.
-- Thư viện Viện Môi trường Tài nguyên: điện thoại 028. 38651132 ext. 25; email daotao@hcmier.edu.vn; website https://hcmier.edu.vn/vn/.
-- Thư viện trường An Giang: điện thoại 0296 625 6565 nhánh 1605; email lib@agu.edu.vn; website https://lib.agu.edu.vn/.

@@ -44,10 +44,13 @@ class GenerationReport:
 class GenerationService:
     """RAG theo chiều ngược: lấy chunk (+ chunk liên quan) -> LLM sinh câu hỏi -> kiểm tra -> lưu."""
 
-    def __init__(self, settings: Settings, llm: LLMProvider, embedder: Embedder, store: NumpyVectorStore):
-        """llm: sinh và kiểm định; embedder + store: tìm chunk lân cận (ngữ cảnh) và đo độ trùng câu hỏi."""
+    def __init__(
+        self, settings: Settings, llm: LLMProvider, embedder: Embedder, store: NumpyVectorStore, validator_llm: LLMProvider | None = None
+    ):
+        """llm: sinh câu hỏi; validator_llm: kiểm định (None = dùng chính `llm`); embedder + store: tìm chunk lân cận và đo độ trùng."""
         self.s = settings
         self.llm = llm
+        self.validator_llm = validator_llm or llm
         self.embedder = embedder
         self.store = store
 
@@ -122,6 +125,7 @@ class GenerationService:
             return
 
         # Danh sách câu hợp lệ đã có của chunk, dùng để loại trùng; được bổ sung dần khi lưu câu mới trong lô này.
+        emb_cache: dict[str, object] = {}  # văn bản -> vector, để mỗi câu chỉ được embed một lần trong lượt này
         existing = (
             [q.question for q in db.scalars(select(Question).where(Question.chunk_id == chunk.id, Question.status == "valid"))]
             if dedupe else []
@@ -144,7 +148,7 @@ class GenerationService:
         pending = [i for i, (_, reason, _) in enumerate(parsed) if not reason]
         if pending and self.s.validate_questions:
             try:
-                res = llm_validate_batch(self.llm, context, [parsed[i][2] for i in pending])  # type: ignore[misc]
+                res = llm_validate_batch(self.validator_llm, context, [parsed[i][2] for i in pending])  # type: ignore[misc]
             except LLMRateLimited as e:
                 report.errors.append(str(e))
                 report.rate_limited = True
@@ -158,7 +162,7 @@ class GenerationService:
                 ok, why = verdict[i]
                 reason = None if ok else why
             # Nếu validate_questions=False (tắt trong config) thì `verdict` rỗng và câu qua luật được coi là đạt.
-            if not reason and dedupe and self._is_duplicate(raw.question, existing):
+            if not reason and dedupe and self._is_duplicate(raw.question, existing, emb_cache):
                 reason = DUPLICATE_REASON
 
             if reason or fin is None:
@@ -179,12 +183,23 @@ class GenerationService:
             existing.append(raw.question)
         db.flush()
 
-    def _is_duplicate(self, text: str, existing: list[str]) -> bool:
-        """Trùng nếu cosine với câu đã có >= dedup_threshold (vector đã chuẩn hoá nên tích vô hướng = cosine)."""
+    def _is_duplicate(self, text: str, existing: list[str], cache: dict | None = None) -> bool:
+        """Trùng nếu cosine với câu đã có >= dedup_threshold (vector đã chuẩn hoá nên tích vô hướng = cosine).
+
+        `cache` (văn bản -> vector) giúp không embed lại các câu đã có ở mỗi lần gọi: chỉ phần văn bản chưa có trong cache
+        được embed (một lần gọi embedder). Không truyền cache thì hành vi như cũ (embed tất cả).
+        """
         if not existing:
             return False
-        vecs = self.embedder.embed([text, *existing])
-        sims = vecs[1:] @ vecs[0]
+        cache = {} if cache is None else cache
+        missing = [x for x in dict.fromkeys([text, *existing]) if x not in cache]
+        if missing:
+            for x, v in zip(missing, self.embedder.embed(missing), strict=True):
+                cache[x] = v
+        import numpy as np
+
+        mat = np.stack([cache[x] for x in existing])
+        sims = mat @ cache[text]
         return bool(sims.max() >= self.s.dedup_threshold)
 
     def generate_for_document(self, db: Session, document_id: int, specs: list[Spec] | None = None) -> GenerationReport:

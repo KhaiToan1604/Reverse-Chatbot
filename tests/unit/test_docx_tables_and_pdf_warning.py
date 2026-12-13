@@ -135,3 +135,21 @@ def test_pdf_with_very_little_text_loads_but_warns(caplog):
         out = load_text("tai_lieu.pdf", _tiny_pdf())
     assert "Xin chao" in out
     assert any("rất ít chữ" in r.message for r in caplog.records)
+
+
+def test_merged_cell_identity_does_not_depend_on_memory_reuse():
+    """Hồi quy: trước đây dùng id() của phần tử đã bị giải phóng nên kết quả phụ thuộc vị trí bộ nhớ (hỏng trên Python 3.14)."""
+    import gc
+
+    for _ in range(5):
+        gc.collect()
+        _ = [bytearray(1000) for _ in range(200)]  # làm xáo trộn vùng nhớ
+        out = load_text("a.docx", _docx_bytes(_two_level))
+        assert "- Đối tượng: Sinh viên | Gia hạn – Số lần: 1 | Gia hạn – Số ngày: 21." in out
+
+
+def _two_level(d):
+    t = d.add_table(rows=3, cols=3)
+    _fill(t, [["Đối tượng", "Gia hạn", ""], ["", "Số lần", "Số ngày"], ["Sinh viên", "1", "21"]])
+    t.cell(0, 1).merge(t.cell(0, 2))
+    t.cell(0, 0).merge(t.cell(1, 0))

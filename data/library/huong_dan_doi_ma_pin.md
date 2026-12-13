@@ -1,7 +1,5 @@
 # Hướng dẫn đổi mã PIN (Thư viện Trung tâm ĐHQG-HCM)
 
-<!-- Nguồn: HD_doi_ma_pin.pdf (tờ hướng dẫn của Thư viện Trung tâm ĐHQG-HCM). Chuyển từ PDF sang Markdown, giữ nguyên nội dung chữ; các ảnh chụp màn hình minh họa không đưa vào. -->
-
 ## Phạm vi áp dụng
 
 Hướng dẫn này dành cho việc đổi mã PIN dùng trên máy Mượn/Trả sách tự động của Thư viện Trung tâm ĐHQG-HCM.

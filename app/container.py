@@ -38,12 +38,16 @@ class Container:
 
 def build_container(s: Settings, llm: LLMProvider | None = None, embedder: Embedder | None = None) -> Container:
     """Tạo các module theo thứ tự phụ thuộc: nền tảng (llm, embedder, store) -> dịch vụ -> quiz."""
+    llm_given = llm
     llm = llm or build_llm(s)
     embedder = embedder or build_embedder(s)
     # ":memory:" nghĩa là chỉ giữ vector trong RAM, không ghi ra đĩa (mất khi tắt server).
     store = NumpyVectorStore(None if s.vector_store_path == ":memory:" else s.vector_store_path)
     ingestion = IngestionService(s, embedder, store)
-    generation = GenerationService(s, llm, embedder, store)
+    # Model kiểm định riêng (nếu cấu hình) giúp tránh việc cùng một model vừa sinh vừa kiểm; mặc định dùng chung `llm`.
+    # Khi người gọi truyền `llm` thủ công (ví dụ test) thì không dựng thêm model.
+    validator_llm = build_llm(s, s.llm_validator_model) if (s.llm_validator_model and llm_given is None) else None
+    generation = GenerationService(s, llm, embedder, store, validator_llm=validator_llm)
     grader = GradingService(s, llm)
     selector = QuestionSelector(s, generation)  # cần generation để sinh câu theo yêu cầu
     quiz = QuizService(s, selector, grader)

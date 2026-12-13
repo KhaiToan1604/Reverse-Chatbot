@@ -36,6 +36,11 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         init_engine(settings.database_url)
         create_all()
         app.state.container = container or build_container(settings)
+        if not settings.admin_api_key:
+            logging.getLogger(__name__).warning(
+                "ADMIN_API_KEY đang trống: các endpoint quản trị (nạp tài liệu, sinh câu hỏi, đánh giá) KHÔNG được bảo vệ. "
+                "Đặt ADMIN_API_KEY trong .env nếu server mở ra ngoài máy cá nhân."
+            )
         try:
             yield
         finally:

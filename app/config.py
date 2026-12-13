@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     # cho phép nhờ LLM chấm lại khi điền khuyết không khớp luật (đồng nghĩa).
     pass_threshold: float = 0.6  # PASS_THRESHOLD: điểm >= mức này tính là đạt (dùng cả ở mastery và tổng kết)
     fuzzy_threshold: float = 0.85  # FUZZY_THRESHOLD: độ giống chuỗi tối thiểu để chấp nhận đáp án điền khuyết gần đúng
+    # LLM_VALIDATOR_MODEL: tên model riêng cho bước kiểm định câu hỏi (cùng nhà cung cấp/base_url/khoá với LLM chính).
+    # Để trống = dùng chính model sinh câu hỏi. Nên đặt model KHÁC để tránh "tự chấm bài của mình".
+    llm_validator_model: str = ""
     llm_fallback_for_fill_blank: bool = True  # LLM_FALLBACK_FOR_FILL_BLANK: false = điền khuyết chỉ chấm bằng luật, không gọi LLM
 
     # Adaptive learning: mastery_alpha là hệ số làm mượt EMA (càng lớn càng nhạy với kết quả mới nhất).

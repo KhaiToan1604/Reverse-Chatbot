@@ -152,6 +152,80 @@ def calculation_supports(calc: str | None, extra: set[str], context: str, questi
     return extra == {str(value)} and operands <= allowed and _numbers(question) <= operands
 
 
+def rubric_outside_answer(q: RawQuestion) -> str | None:
+    """Ý rubric mang con số không có trong đáp án chuẩn (và không có trong phép tính kèm theo) => trả về ý đó, ngược lại None.
+
+    Rubric phải là cách chia nhỏ của chính đáp án chuẩn. Nếu một ý có con số mà đáp án không nói tới (ví dụ đáp án "mượn 3 cuốn,
+    21 ngày" nhưng rubric đòi "tối đa 5 tài liệu"), hoặc ý chỉ nhắc lại dữ kiện của câu hỏi, người học trả lời đúng theo đáp án vẫn bị
+    chấm thiếu ý. Câu như vậy bị loại để sinh lại, thay vì đến tay người học.
+    """
+    allowed = _numbers(q.answer) | (_numbers(q.calculation) if q.calculation else set())
+    for r in q.rubric or []:
+        if _numbers(r.point) - allowed:
+            return r.point
+    return None
+
+
+# Từ chức năng và động từ "nêu/nhận ra..." trong lời viết của ý rubric: không mang nội dung nên bỏ khi so ý rubric với đáp án chuẩn.
+_RUBRIC_STOP = frozenset({
+    "và", "của", "là", "có", "được", "cho", "các", "một", "những", "để", "khi", "trong", "thì", "sẽ", "đã", "với", "bằng", "về",
+    "nêu", "rõ", "nhận", "ra", "biết", "hiểu", "cần", "phải", "đúng", "người", "học", "sinh", "viên", "đề", "cập", "thể",
+})
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {t for t in norm_text(text).split() if t not in _RUBRIC_STOP and len(t) > 1}
+
+
+def rubric_not_in_answer(q: RawQuestion, min_overlap: float = 0.4) -> str | None:
+    """Ý rubric mà đáp án chuẩn hầu như không nói tới => trả về ý đó, ngược lại None.
+
+    Bổ sung cho rubric_outside_answer (chỉ xét con số): bắt ý rubric do LLM tự thêm bằng chữ, ví dụ ý "nhận ra gia hạn không thành công"
+    khi đáp án chuẩn chỉ nói "liên hệ email để được hỗ trợ", hoặc ý mơ hồ "cung cấp đầy đủ thông tin liên hệ". Ít nhất `min_overlap`
+    số từ nội dung của ý phải có trong đáp án chuẩn. Ngưỡng 0,4 đặt theo kinh nghiệm, cần đo lại: quá cao sẽ loại oan câu đúng.
+    """
+    ans = _content_tokens(q.answer)
+    for r in q.rubric or []:
+        toks = _content_tokens(r.point)
+        if toks and len(toks & ans) / len(toks) < min_overlap:
+            return r.point
+    return None
+
+
+_ALL_OF_THE_ABOVE = re.compile(r"^(tất cả|cả (hai|ba|bốn|\d+)|đều đúng)\b")
+
+
+def recall_number_not_in_quote(q: RawQuestion) -> str | None:
+    """Câu nhớ thông tin (mcq, điền khuyết) có con số trong câu hỏi mà trích dẫn nguồn không nhắc tới => trả về số đó, ngược lại None.
+
+    Câu nhớ thông tin chỉ hỏi lại điều tài liệu đã nói, nên mọi con số trong câu hỏi phải nằm trong trích dẫn. Con số lạ thường là dấu hiệu
+    của một phép tra bảng mà mô hình nhỏ làm sai. Ví dụ "sách giá 700.000 đồng, tiền cọc là ____" với trích dẫn chỉ có khoảng 200.000 đến
+    dưới 500.000 thì đáp án 2.000.000 là của khoảng khác. Câu tình huống (vận dụng) được phép đưa số mới vào đề nên không xét.
+    """
+    extra = _numbers(q.question) - _numbers(q.source_quote)
+    return sorted(extra)[0] if extra else None
+
+
+def mcq_has_extra_correct(q: RawQuestion) -> str | None:
+    """Lựa chọn nhiễu mà source_quote đã nói đúng (cũng là đáp án đúng) => trả về lựa chọn đó, ngược lại None.
+
+    Ví dụ câu hỏi "thanh toán bằng cách nào?" mà tài liệu nêu cả tiền mặt tại hai nơi và chuyển khoản BIDV: ba lựa chọn đều đúng nhưng chỉ
+    một được chấm là đúng. Một lựa chọn nhiễu (từ 3 từ trở lên) mà MỌI từ của nó đều có trong trích dẫn nguồn thì coi là cũng đúng.
+    Lựa chọn nhiễu hợp lệ thường chứa một số hoặc tên sai nên không bị bắt; lựa chọn quá ngắn (dưới 3 từ) bỏ qua để tránh loại oan.
+    """
+    opts = [OPTION_PREFIX_RE.sub("", o).strip() for o in (q.options or [])]
+    if q.correct_index is None or not 0 <= q.correct_index < len(opts):
+        return None
+    if _ALL_OF_THE_ABOVE.match(norm_text(opts[q.correct_index])):
+        return None  # đáp án đúng là "tất cả/cả ba cách trên": các lựa chọn kia đúng là chủ ý, không phải mơ hồ
+    quote = set(norm_text(q.source_quote).split())
+    for i, o in enumerate(opts):
+        toks = norm_text(o).split()
+        if i != q.correct_index and len(toks) >= 3 and set(toks) <= quote:
+            return o
+    return None
+
+
 def check_question(q: RawQuestion, context: str, reject_unverified_numbers: bool = True) -> str | None:
     """Trả về lý do loại, hoặc None nếu đạt.
 
@@ -181,10 +255,13 @@ def check_question(q: RawQuestion, context: str, reject_unverified_numbers: bool
             return "mcq có lựa chọn trùng nhau"
         if q.correct_index is None or not 0 <= q.correct_index < 4:
             return "mcq thiếu correct_index hợp lệ"
+        extra_ok = mcq_has_extra_correct(q)
+        if extra_ok:
+            return f"mcq có lựa chọn nhiễu cũng đúng theo tài liệu: {extra_ok[:60]}"
     elif q.qtype == "fill_blank":
         if len(BLANK_RE.findall(q.question)) != 1:
             return "fill_blank cần đúng một chỗ trống ____"
-        if not q.answer.strip() or len(q.answer.split()) > 6:  # đáp án điền khuyết tối đa 6 từ (prompt dặn tối đa 5 từ)
+        if not q.answer.strip() or len(q.answer.split()) > 6:  # tối đa 6 từ: prompt dặn 5, cho dư 1 từ để không loại oan câu đúng
             return "đáp án fill_blank rỗng hoặc quá dài"
         if norm_text(q.answer) not in norm_text(context):
             return "đáp án fill_blank không xuất hiện trong tài liệu"
@@ -214,7 +291,24 @@ def check_question(q: RawQuestion, context: str, reject_unverified_numbers: bool
         if unsupported:
             return (f"số trong đáp án ({', '.join(sorted(unsupported))}) không nằm trong source_quote: "
                     "trích dẫn không đủ làm căn cứ cho đáp án")
+    if q.qtype in ("mcq", "fill_blank") and not q.calculation:  # câu có phép tính kèm theo được mã tính lại nên được đưa số mới vào đề
+        extra = recall_number_not_in_quote(q)
+        if extra:
+            return f"số trong câu hỏi không nằm trong source_quote: {extra}"
+    # Rubric phải là cách chia nhỏ của đáp án chuẩn; kiểm sau cùng để các lý do về căn cứ và số liệu được báo trước.
+    if q.qtype in ("short_answer", "scenario"):
+        stray = rubric_outside_answer(q)
+        if stray:
+            return f"ý rubric có số không nằm trong đáp án chuẩn: {stray[:80]}"
+        stray = rubric_not_in_answer(q)
+        if stray:
+            return f"ý rubric không có trong đáp án chuẩn: {stray[:80]}"
     return None
+
+
+def _plain_explanation(text: str) -> str:
+    """Lời giải hiển thị cho người học: thay từ nội bộ của prompt ("CONTEXT") bằng "tài liệu"."""
+    return re.sub(r"\bCONTEXT\b", "tài liệu", text.strip())
 
 
 def finalize(q: RawQuestion) -> dict:
@@ -227,7 +321,7 @@ def finalize(q: RawQuestion) -> dict:
         "qtype": q.qtype,
         "level": q.level,
         "question": q.question.strip(),
-        "explanation": q.explanation.strip(),
+        "explanation": _plain_explanation(q.explanation),
         "source_quote": q.source_quote.strip(),
         "options": None,
         "rubric": None,

@@ -98,8 +98,3 @@ def llm_validate_batch(llm: LLMProvider, context: str, qs: list[dict], _split: b
         flags = ", ".join(f"{k}={r.get(k)}" for k in _KEYS)
         out.append((ok, "" if ok else f"validator loại: [{flags}] {str(r.get('reason', ''))[:200]}"))
     return out
-
-
-def llm_validate(llm: LLMProvider, context: str, q: dict) -> tuple[bool, str]:
-    """Kiểm định một câu (tiện dụng); thực chất gọi bản theo lô với lô một câu."""
-    return llm_validate_batch(llm, context, [q])[0]

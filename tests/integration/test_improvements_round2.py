@@ -41,6 +41,19 @@ def test_grader_agreement_excludes_fallback(loaded, tmp_path):
         only_fb = tmp_path / "fb.csv"
         only_fb.write_text(f"question_id,answer,human_score\n{qs[0]['id']},fb,1\n", encoding="utf-8")
         assert runner.grader_agreement(db, _FakeGrader(), str(only_fb), 0.6) == {"n": 0, "excluded_fallback": 1}
+        # --details: liệt kê dòng người chấm cho không đạt trong khi hệ thống cho 1.0 (đạt)
+        diff = tmp_path / "diff.csv"
+        diff.write_text(f"question_id,answer,human_score\n{qs[0]['id']},ok,1\n{qs[1]['id']},thieu y,0.25\n", encoding="utf-8")
+        res = runner.grader_agreement(db, _FakeGrader(), str(diff), 0.6, details=True)
+        assert res["disagreements"] == [{"question_id": qs[1]["id"], "system": 1.0, "human": 0.25, "answer": "thieu y"}]
+        assert "disagreements" not in runner.grader_agreement(db, _FakeGrader(), str(diff), 0.6)
+        # --baseline: chấm từ khoá, không gọi bộ chấm LLM (dùng _Boom để chắc chắn không bị gọi)
+        class _Boom:
+            def grade(self, q, answer):
+                raise AssertionError("baseline không được gọi bộ chấm LLM")
+
+        base = runner.grader_agreement(db, _Boom(), str(diff), 0.6, baseline=True)
+        assert base["n"] == 2 and base["baseline"] == "keywords" and 0.0 <= base["mae"] <= 1.0
 
 
 def test_reject_layer_classification():

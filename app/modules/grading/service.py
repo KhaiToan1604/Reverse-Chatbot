@@ -6,6 +6,7 @@ from app.modules.grading.llm_grader import LLMGrader
 from app.modules.grading.rule_based import (
     grade_fill_blank_rule,
     grade_mcq,
+    grade_yes_no,
 )
 from app.modules.grading.schemas import GradeResult
 from app.modules.llm.base import LLMProvider
@@ -41,5 +42,10 @@ class GradingService:
                     r.feedback = "Chưa chính xác."
                 return r
             return GradeResult(0.0, False, "Chưa chính xác.", [q.answer], "rule")
+
+        # Câu hỏi có/không (đáp án chuẩn bắt đầu bằng có/không): đúng chiều là đủ điểm, không bắt nhắc lại dữ kiện của câu hỏi.
+        yes_no = grade_yes_no(q, answer)
+        if yes_no:
+            return yes_no
 
         return self.llm_grader.grade(q, answer)  # short_answer / scenario

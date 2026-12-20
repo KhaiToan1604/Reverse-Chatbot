@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Chunk, Question
 from app.modules.generation.schemas import Spec, default_specs
 from app.modules.generation.service import DUPLICATE_REASON, GenerationService
+from app.modules.grading.heuristic import keyword_score
 from app.modules.grading.service import GradingService
 
 
@@ -132,21 +133,31 @@ def cohen_kappa(a: list[bool], b: list[bool]) -> float:
     return 1.0 if pe == 1 else (po - pe) / (1 - pe)
 
 
-def grader_agreement(db: Session, grader: GradingService, path: str, threshold: float) -> dict:
+def grader_agreement(
+    db: Session, grader: GradingService, path: str, threshold: float, details: bool = False, baseline: bool = False
+) -> dict:
     """So điểm của hệ thống với điểm người chấm. CSV cần cột: question_id, answer, human_score (0..1).
 
     threshold: điểm tối thiểu coi là "đạt" (dùng cùng ngưỡng với hệ thống, Settings.pass_threshold). Trả về số mẫu n, sai số tuyệt đối
-    trung bình (mae), độ chính xác đạt/không đạt và Cohen's kappa; dòng có question_id không tồn tại bị bỏ qua.
+    trung bình (mae), độ chính xác đạt/không đạt và Cohen's kappa; dòng có question_id không tồn tại hoặc chưa có human_score bị bỏ qua.
 
     Dòng mà bộ chấm phải dùng chế độ dự phòng (graded_by == "fallback", chấm từ khoá vì LLM lỗi) bị LOẠI khỏi các chỉ số, vì
     chúng không phản ánh chất lượng chấm của LLM; số dòng bị loại được báo ở `excluded_fallback`.
     """
     sys_scores, human_scores = [], []
+    rows = []
     excluded_fallback = 0
     with open(path, encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
+            if not (r.get("human_score") or "").strip():
+                continue  # dòng người chấm chưa điền điểm
             q = db.get(Question, int(r["question_id"]))
             if not q:
+                continue
+            if baseline:  # đối chứng: chấm từ khoá trên cùng rubric, không gọi LLM
+                sys_scores.append(keyword_score(q.rubric or [{"point": q.answer, "weight": 1.0}], r["answer"]))
+                human_scores.append(float(r["human_score"]))
+                rows.append((r["question_id"], r["answer"]))
                 continue
             res = grader.grade(q, r["answer"])
             if res.graded_by == "fallback":
@@ -154,18 +165,28 @@ def grader_agreement(db: Session, grader: GradingService, path: str, threshold: 
                 continue
             sys_scores.append(res.score)
             human_scores.append(float(r["human_score"]))
+            rows.append((r["question_id"], r["answer"]))
     n = len(sys_scores)
     if not n:
         return {"n": 0, "excluded_fallback": excluded_fallback}
     sp = [s >= threshold for s in sys_scores]
     hp = [h >= threshold for h in human_scores]
-    return {
+    out = {
         "n": n,
         "mae": round(sum(abs(s - h) for s, h in zip(sys_scores, human_scores, strict=True)) / n, 4),
         "pass_fail_accuracy": round(sum(x == y for x, y in zip(sp, hp, strict=True)) / n, 4),
         "cohen_kappa": round(cohen_kappa(sp, hp), 4),
         "excluded_fallback": excluded_fallback,
     }
+    if baseline:
+        out["baseline"] = "keywords"
+    if details:  # liệt kê các dòng hai bên kết luận đạt/không đạt khác nhau, để xem hệ thống chấm chặt hay lỏng hơn người
+        out["disagreements"] = [
+            {"question_id": int(qid), "system": s_, "human": h_, "answer": a[:100]}
+            for (qid, a), s_, h_, x, y in zip(rows, sys_scores, human_scores, sp, hp, strict=True)
+            if x != y
+        ]
+    return out
 
 
 # ---- RAG vs không RAG ---------------------------------------------------------------------

@@ -20,3 +20,10 @@ def point_covered(point: str, answer: str, threshold: float = 0.5) -> bool:
     if not p:
         return False
     return len(p & _content_tokens(answer)) / len(p) >= threshold
+
+
+def keyword_score(rubric: list[dict], answer: str) -> float:
+    """Điểm 0..1 theo đúng công thức của bộ chấm rubric (tổng trọng số các ý đạt / tổng trọng số), nhưng mỗi ý được xét bằng
+    độ phủ từ khoá thay vì LLM. Dùng làm phương án đối chứng khi đo bộ chấm (evaluate grader --baseline)."""
+    total = sum(r["weight"] for r in rubric) or 1.0
+    return round(sum(r["weight"] for r in rubric if point_covered(r["point"], answer)) / total, 4)

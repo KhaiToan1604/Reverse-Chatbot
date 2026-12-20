@@ -29,6 +29,10 @@ def _open(qtype="short_answer", **kw):
     base = {"qtype": qtype, "level": "apply", "question": "Sinh viên mượn sách được bao lâu và tối đa mấy cuốn?",
             "answer": "Được mượn tối đa 5 cuốn trong 14 ngày.", "explanation": "e", "source_quote": QUOTE,
             "rubric": [{"point": "tối đa 5 cuốn", "weight": 0.5}, {"point": "14 ngày", "weight": 0.5}]}
+    if "answer" in kw and "rubric" not in kw:
+        # Rubric là cách chia nhỏ của đáp án: đổi đáp án thì rubric đi theo (luật rubric_outside_answer kiểm điều này).
+        n = 2 if qtype == "scenario" else 1  # scenario cần ít nhất 2 ý
+        base["rubric"] = [{"point": kw["answer"], "weight": 1.0 / n} for _ in range(n)]
     return RawQuestion(**{**base, **kw})
 
 

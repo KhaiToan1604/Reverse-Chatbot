@@ -29,6 +29,8 @@ def main() -> None:
     p.add_argument("path")
     p = sub.add_parser("grader")
     p.add_argument("path")
+    p.add_argument("--baseline", action="store_true", help="chấm bằng từ khoá (không LLM) trên cùng rubric, để so với bộ chấm rubric + LLM")
+    p.add_argument("--details", action="store_true", help="liệt kê các dòng hệ thống và người chấm kết luận đạt/không đạt khác nhau")
     p = sub.add_parser("rag-vs-norag")
     p.add_argument("--chunks", type=int, default=10)
     args = ap.parse_args()
@@ -48,7 +50,7 @@ def main() -> None:
         elif args.cmd == "import-review":
             out = runner.import_review_labels(args.path)
         elif args.cmd == "grader":
-            out = runner.grader_agreement(db, c.grader, args.path, s.pass_threshold)
+            out = runner.grader_agreement(db, c.grader, args.path, s.pass_threshold, args.details, args.baseline)
         else:
             out = runner.rag_vs_norag(db, c.generation, args.chunks)
     print(json.dumps(out, ensure_ascii=False, indent=2))

@@ -62,6 +62,7 @@ def test_grader_agreement_and_rag_vs_norag(loaded, tmp_path):
             for q in qs:
                 w.writerow([q["id"], q["answer"], 1.0])
             w.writerow([999999, "x", 0.0])  # id không tồn tại -> bỏ qua
+            w.writerow([qs[0]["id"], "dòng chưa chấm", ""])  # chưa có human_score -> bỏ qua
         res = runner.grader_agreement(db, c.grader, str(path), 0.6)
         assert res["n"] == len(qs)
         assert res["pass_fail_accuracy"] == 1.0 and res["mae"] == 0.0

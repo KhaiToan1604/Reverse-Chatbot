@@ -26,13 +26,13 @@ class Settings(BaseSettings):
 
     # LLM: "mock" chạy offline; "gemini" và "openai_compat" (Groq, Ollama...) gọi dịch vụ thật.
     llm_provider: Literal["mock", "gemini", "openai_compat"] = "mock"
-    llm_model: str = ""  # LLM_MODEL: tên model của nhà cung cấp (vd. gemini-3.5-flash, qwen2.5:7b)
+    llm_model: str = ""  # LLM_MODEL: tên model của nhà cung cấp (ví dụ qwen2.5:7b; tên hiện hành xem ở tài liệu nhà cung cấp)
     llm_api_key: str = ""  # LLM_API_KEY: khoá API (Ollama chạy local thì để trống)
     llm_base_url: str = ""  # LLM_BASE_URL: bắt buộc với openai_compat (vd. https://api.groq.com/openai/v1)
     llm_timeout_s: float = 60.0  # LLM_TIMEOUT_S: quá thời gian này một lần gọi bị coi là lỗi
     llm_max_retries: int = 3  # LLM_MAX_RETRIES: số lần thử lại khi gặp lỗi tạm thời (429, 5xx)
     # Giãn cách tối thiểu (giây) giữa hai lần gọi LLM để không vượt giới hạn phút của gói miễn phí
-    # (ví dụ Gemini free ~10 lần/phút -> đặt 6). 0 = không giãn.
+    # (ví dụ hạn mức 10 lần/phút -> đặt 6; hạn mức thay đổi theo gói, xem tài liệu nhà cung cấp). 0 = không giãn.
     llm_min_interval_s: float = 0.0
 
     # Embedding: "hashing" chỉ để dev/test; chạy thật dùng "sentence_transformers".
@@ -46,7 +46,7 @@ class Settings(BaseSettings):
 
     # Generation: có kiểm định bằng LLM không; ngưỡng cosine coi là câu trùng; số chunk lân cận làm ngữ cảnh;
     # có sinh thêm câu hỏi ngay khi người học hết câu trong ngân hàng không.
-    validate_questions: bool = True  # VALIDATE_QUESTIONS: true = thêm một lượt gọi LLM kiểm định cho mỗi câu (chất lượng cao, tốn quota)
+    validate_questions: bool = True  # VALIDATE_QUESTIONS: true = thêm MỘT lượt gọi LLM kiểm định cho mỗi lô câu (tốn thêm quota)
     # Loại câu có đáp án chứa số tự tính (không có trong tài liệu): model nhỏ hay sai phép tính. Xem rules.check_question.
     reject_unverified_numbers: bool = True
     dedup_threshold: float = 0.92  # DEDUP_THRESHOLD: cosine >= mức này giữa hai câu hỏi thì coi là trùng (thấp hơn = loại trùng gắt hơn)

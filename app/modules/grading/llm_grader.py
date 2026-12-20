@@ -16,6 +16,21 @@ log = logging.getLogger(__name__)
 MAX_ANSWER_CHARS = 2000  # cắt câu trả lời dài trước khi gửi LLM: giới hạn chi phí và bớt chỗ cho nội dung chèn lệnh
 
 
+def compose_feedback(rubric: list[dict], covered: list[bool]) -> str:
+    """Phản hồi ghép bằng code từ cờ `covered`, nên luôn khớp với danh sách ý còn thiếu (missing_points) hiển thị bên cạnh.
+
+    Trước đây phản hồi do LLM viết tự do trong cùng lượt gọi và có thể mâu thuẫn với `covered` (nói thiếu ý đã có, hoặc khen ý chưa nêu).
+    Chỉ nêu SỐ ý đã đạt: không liệt kê lại nội dung ý, vì ý rubric là câu chữ của đáp án chuẩn, đọc lên như thể người học đã viết ra
+    những câu đó. Các ý còn thiếu giao diện đã liệt kê riêng nên không nhắc lại ở đây.
+    """
+    n, total = sum(covered), len(rubric)
+    if n == total:
+        return f"Bạn đã nêu đủ {total}/{total} ý chính."
+    if n == 0:
+        return f"Bạn chưa nêu được ý nào trong {total} ý chính."
+    return f"Bạn đã nêu được {n}/{total} ý chính."
+
+
 class LLMGrader:
     """Chấm tự luận theo rubric. LLM chỉ quyết định từng ý có được nêu hay không;
     điểm số được tính bằng code (tổng trọng số các ý đạt) nên ổn định và giải thích được."""
@@ -44,7 +59,7 @@ class LLMGrader:
             # Chỉ tin kết quả khi đúng định dạng và đủ số ý rubric; sai lệch thì bỏ để tránh chấm lệch ý.
             if isinstance(cov, list) and len(cov) == len(rubric):
                 covered = [bool(x) for x in cov]
-                feedback = str(res.get("feedback", "")).strip()
+                feedback = compose_feedback(rubric, covered)  # không dùng chuỗi "feedback" của LLM: có thể mâu thuẫn với covered
         except LLMError as e:
             log.warning("LLM grader lỗi, dùng heuristic: %s", e)
 

@@ -29,8 +29,3 @@ def norm_text(s: str) -> str:
 def norm_loose(s: str) -> str:
     """Như norm_text nhưng bỏ cả dấu tiếng Việt (chịu được người dùng gõ không dấu)."""
     return norm_text(strip_accents(s))
-
-
-def tokens(s: str) -> list[str]:
-    """Tách thành danh sách từ (âm tiết) sau khi chuẩn hoá bằng `norm_text`."""
-    return norm_text(s).split()

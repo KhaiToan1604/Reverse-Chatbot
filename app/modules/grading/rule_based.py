@@ -67,3 +67,43 @@ def grade_fill_blank_rule(q: Question, answer: str, fuzzy_threshold: float) -> G
     if ok:
         return GradeResult(1.0, True, "Chính xác.", [], "rule")
     return None
+
+
+# --- Câu hỏi có/không ----------------------------------------------------------------------------------------------------
+# Câu hỏi "liệu ... có ... không?" có đáp án chuẩn bắt đầu bằng "Có"/"Không" là câu đóng về bản chất: người học chỉ cần trả đúng
+# chiều có/không. Chấm bằng rubric sẽ bắt họ nhắc lại dữ kiện đã nằm trong câu hỏi, và câu trả lời ngắn "có" bị chấm thiếu ý.
+_YES = {"có", "đúng", "phải", "được", "vâng", "dạ"}
+_NO = {"không", "sai", "chưa", "chẳng"}
+
+
+def _polarity(text: str) -> bool | None:
+    """True = trả lời "có", False = trả lời "không", None = không nhận ra từ chữ đầu tiên của câu."""
+    words = norm_text(text).split()
+    if not words:
+        return None
+    first = words[0]
+    if first in _NO:
+        return False
+    if first in _YES:
+        return True
+    return None
+
+
+def is_yes_no(q: Question) -> bool:
+    """Câu hỏi hai chiều có/không: đáp án chuẩn bắt đầu bằng có/không VÀ câu hỏi kết thúc bằng "không" (hoặc "phải không", "đúng không")."""
+    if _polarity(q.answer) is None:
+        return False
+    words = norm_text(q.question).split()
+    return bool(words) and words[-1] == "không"
+
+
+def grade_yes_no(q: Question, answer: str) -> GradeResult | None:
+    """Chấm câu có/không bằng luật: đúng chiều thì đủ điểm. None = không nhận ra chiều trong câu trả lời (để rubric + LLM xử lý)."""
+    if not is_yes_no(q):
+        return None
+    given = _polarity(answer)
+    if given is None:
+        return None
+    if given == _polarity(q.answer):
+        return GradeResult(1.0, True, "Chính xác.", [], "rule")
+    return GradeResult(0.0, False, "Chưa chính xác.", [q.answer], "rule")
